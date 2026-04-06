@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🏠 Bachelor Manager Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #18181f;
+    --surface2: #22222c;
+    --border: #2e2e3a;
+    --accent: #f0c040;
+    --accent2: #e07b39;
+    --accent3: #5eb8ff;
+    --danger: #ff5f5f;
+    --success: #4ecb71;
+    --text: #f0eff5;
+    --muted: #7e7e99;
+    --font: 'Syne', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --radius: 10px;
+    --sidebar-w: 220px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; }
+
+  #app { display: flex; height: 100vh; overflow: hidden; }
+  #sidebar {
+    width: var(--sidebar-w); min-width: var(--sidebar-w); background: var(--surface);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    overflow-y: auto; padding: 20px 0;
+  }
+  #main { flex: 1; overflow-y: auto; padding: 28px 32px; }
+
+  .sidebar-logo { padding: 0 18px 18px; border-bottom: 1px solid var(--border); }
+  .sidebar-logo h1 { font-size: 17px; font-weight: 800; color: var(--accent); letter-spacing: -0.3px; }
+  .sidebar-logo p { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+
+  .nav-section { padding: 14px 10px 6px; }
+  .nav-label { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; padding: 0 8px; margin-bottom: 6px; font-family: var(--mono); }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 8px;
+    cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600;
+    transition: all 0.15s; border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent); color: #000; }
+  .nav-item .icon { font-size: 15px; }
+
+  .member-section { padding: 14px 10px; border-top: 1px solid var(--border); margin-top: auto; }
+  .member-add { display: flex; gap: 6px; margin-bottom: 10px; }
+  .member-add input { flex:1; background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 7px 10px; font-family: var(--font); font-size: 12px; }
+  .member-add input:focus { outline: none; border-color: var(--accent); }
+  .member-chip {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface2); border-radius: 6px; padding: 5px 8px 5px 10px;
+    margin-bottom: 4px; font-size: 12px;
+  }
+  .member-chip button { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+
+  .page-header { margin-bottom: 24px; }
+  .page-header h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+  .page-header p { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: var(--mono); }
+
+  .metrics { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
+  .metric-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 20px; min-width: 140px; flex: 1;
+  }
+  .metric-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-family: var(--mono); }
+  .metric-card .value { font-size: 22px; font-weight: 800; color: var(--accent); margin-top: 4px; font-family: var(--mono); }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: var(--accent); }
+
+  .form-grid { display: grid; gap: 12px; }
+  .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.8px; font-family: var(--mono); }
+  .field input, .field select, .field textarea {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 7px; padding: 9px 12px;
+    font-family: var(--font); font-size: 13px; transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+  .field select option { background: var(--surface2); }
+
+  .btn {
+    padding: 9px 18px; border-radius: 7px; border: none; cursor: pointer;
+    font-family: var(--font); font-weight: 700; font-size: 13px; transition: all 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #ffd060; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { opacity: 0.85; }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  .toggle-group { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .toggle-pill {
+    padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border);
+    background: var(--surface2); color: var(--muted); cursor: pointer;
+    font-family: var(--font); font-weight: 600; font-size: 12px; transition: all 0.15s;
+  }
+  .toggle-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .toggle-pill.active { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--surface2); }
+  th { padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-family: var(--mono); white-space: nowrap; }
+  td { padding: 10px 14px; border-top: 1px solid var(--border); vertical-align: middle; }
+  tr:hover td { background: var(--surface2); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: var(--mono); font-weight: 500; }
+  .badge-yellow { background: rgba(240,192,64,0.15); color: var(--accent); }
+  .badge-blue { background: rgba(94,184,255,0.15); color: var(--accent3); }
+  .badge-green { background: rgba(78,203,113,0.15); color: var(--success); }
+  .badge-red { background: rgba(255,95,95,0.15); color: var(--danger); }
+  .badge-shared { background: rgba(224,123,57,0.15); color: var(--accent2); }
+
+  .settled-check { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+  td.positive { color: var(--success); font-family: var(--mono); }
+  td.negative { color: var(--danger); font-family: var(--mono); }
+  td.mono { font-family: var(--mono); }
+
+  .meal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+  .meal-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; padding: 14px; text-align: center; }
+  .meal-card .name { font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+  .meal-counter { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .meal-counter button { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.1s; }
+  .meal-counter button:hover { border-color: var(--accent); color: var(--accent); }
+  .meal-input {
+    width: 52px; text-align: center; background: var(--surface); border: 1.5px solid var(--border);
+    color: var(--accent); border-radius: 6px; font-size: 18px; font-weight: 800;
+    font-family: var(--mono); padding: 2px 4px;
+  }
+  .meal-input:focus { outline: none; border-color: var(--accent); }
+
+  .alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+  .alert-warning { background: rgba(240,192,64,0.1); border: 1px solid rgba(240,192,64,0.3); color: var(--accent); }
+  .alert-success { background: rgba(78,203,113,0.1); border: 1px solid rgba(78,203,113,0.3); color: var(--success); }
+  .alert-info { background: rgba(94,184,255,0.1); border: 1px solid rgba(94,184,255,0.3); color: var(--accent3); }
+  .alert-danger { background: rgba(255,95,95,0.1); border: 1px solid rgba(255,95,95,0.3); color: var(--danger); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; align-items: start; }
+
+  .month-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .month-bar select { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 7px 12px; font-family: var(--font); font-size: 13px; }
+
+  .admin-td-input { background: transparent; border: none; color: var(--text); font-family: var(--mono); font-size: 12px; width: 100%; }
+  .admin-td-input:focus { outline: 1px solid var(--accent); border-radius: 3px; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  #toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 18px;
+    font-size: 13px; z-index: 9999; transform: translateY(80px); opacity: 0;
+    transition: all 0.25s; max-width: 300px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.toast-success { border-color: var(--success); color: var(--success); }
+  #toast.toast-error { border-color: var(--danger); color: var(--danger); }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 700px) {
+    #sidebar { display: none; }
+    #main { padding: 16px; }
+    .two-col { grid-template-columns: 1fr; }
+    .form-grid.cols-2, .form-grid.cols-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <h1>🏠 Bachelor Manager</h1>
+      <p>Pro Edition</p>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Pages</div>
+      <button class="nav-item active" data-page="summary" onclick="navigate('summary')"><span class="icon">📊</span> Summary</button>
+      <button class="nav-item" data-page="market" onclick="navigate('market')"><span class="icon">🛒</span> Market</button>
+      <button class="nav-item" data-page="utility" onclick="navigate('utility')"><span class="icon">⚡</span> Utility</button>
+      <button class="nav-item" data-page="rent" onclick="navigate('rent')"><span class="icon">🏠</span> Rent</button>
+      <button class="nav-item" data-page="bua" onclick="navigate('bua')"><span class="icon">🧹</span> Bua</button>
+      <button class="nav-item" data-page="meals" onclick="navigate('meals')"><span class="icon">🍲</span> Meals</button>
+      <button class="nav-item" data-page="deposits" onclick="navigate('deposits')"><span class="icon">💵</span> Deposits</button>
+      <button class="nav-item" data-page="admin" onclick="navigate('admin')"><span class="icon">🛠️</span> Admin</button>
+    </div>
+    <div class="member-section">
+      <div class="nav-label" style="padding:0 0 8px;">Members</div>
+      <div class="member-add">
+        <input type="text" id="newMemberInput" placeholder="Name..." onkeydown="if(event.key==='Enter')addMember()"/>
+        <button class="btn btn-primary btn-sm" onclick="addMember()">+</button>
+      </div>
+      <div id="memberList"></div>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+
+<script>
+// ===================== STORAGE =====================
+const DB = {
+  load(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } },
+  save(key, val) { localStorage.setItem(key, JSON.stringify(val)); },
+};
+
+function getMembers()  { return DB.load('members')  || []; }
+function saveMembers(m){ DB.save('members', m); }
+function getExpenses() { return DB.load('expenses') || []; }
+function saveExpenses(e){ DB.save('expenses', e); }
+// FIX: renamed storage helpers to getMealsData / saveMealsData to avoid
+//      collision with the UI function saveMealsData() defined later.
+function getMealsData()  { return DB.load('meals')    || []; }
+function saveMealsData(m){ DB.save('meals', m); }
+function getDeposits() { return DB.load('deposits') || []; }
+function saveDeposits(d){ DB.save('deposits', d); }
+
+function uid()    { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function nowStr() { return new Date().toLocaleString('en-GB', {hour12: false}); }
+function mStr(y, m) { return `${y}-${String(m).padStart(2,'0')}`; }
+function currMonth() { const n = new Date(); return mStr(n.getFullYear(), n.getMonth()+1); }
+
+// ===================== TOAST =====================
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `show toast-${type}`;
+  clearTimeout(t._t);
+  t._t = setTimeout(() => { t.className = ''; }, 2800);
+}
+
+// ===================== NAVIGATION =====================
+let currentPage = 'summary';
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+  renderPage();
+}
+
+// ===================== MEMBERS =====================
+function addMember() {
+  const inp = document.getElementById('newMemberInput');
+  const name = inp.value.trim();
+  if (!name) return toast('Enter a name', 'error');
+  const members = getMembers();
+  if (members.includes(name)) return toast(`'${name}' already exists`, 'error');
+  members.push(name);
+  saveMembers(members);
+  inp.value = '';
+  renderMemberList();
+  renderPage();
+  toast(`✅ Added ${name}`);
+}
+
+function deleteMember(name) {
+  if (!confirm(`Delete member '${name}'? This won't delete their data.`)) return;
+  const members = getMembers().filter(m => m !== name);
+  saveMembers(members);
+  renderMemberList();
+  renderPage();
+  toast(`🗑️ Removed ${name}`);
+}
+
+function renderMemberList() {
+  const members = getMembers();
+  const el = document.getElementById('memberList');
+  if (!members.length) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:11px;padding:4px 0">No members yet.</p>';
+    return;
+  }
+  el.innerHTML = members.map(m => `
+    <div class="member-chip">
+      <span>${m}</span>
+      <button onclick="deleteMember('${m}')" title="Remove">✕</button>
+    </div>`).join('');
+}
+
+// ===================== HELPERS =====================
+function filterByMonth(arr, dateField, ms) {
+  return arr.filter(e => (e[dateField] || '').startsWith(ms));
+}
+function sumField(arr, field) {
+  return arr.reduce((s, e) => s + (parseFloat(e[field]) || 0), 0);
+}
+function fmt(n) { return Number(n).toLocaleString('en-BD', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function ceilNum(n) { return Math.ceil(n); }
+
+function memberSelectOptions(members, includeShared = false) {
+  let opts = members.map(m => `<option value="${m}">${m}</option>`).join('');
+  if (includeShared) opts = `<option value="SHARED">— shared (no credit) —</option>` + opts;
+  return opts;
+}
+
+// FIX: month selector uses a stable onchange handler name
+function monthSelector(idY, idM, onchange = 'renderPage()') {
+  const now = new Date();
+  const yrs = [2025, 2026];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `
+    <div class="month-bar">
+      <div class="field" style="margin:0">
+        <select id="${idY}" onchange="${onchange}">
+          ${yrs.map(y => `<option ${y === now.getFullYear() ? 'selected' : ''}>${y}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <select id="${idM}" onchange="${onchange}">
+          ${months.map((mn, i) => `<option value="${i+1}" ${i === now.getMonth() ? 'selected' : ''}>${mn}</option>`).join('')}
+        </select>
+      </div>
+    </div>`;
+}
+
+// ===================== PAGE RENDER =====================
+function renderPage() {
+  const pages = {
+    summary: pageSummary,
+    market: pageMarket,
+    utility: pageUtility,
+    rent: pageRent,
+    bua: pageBua,
+    meals: pageMeals,
+    deposits: pageDeposits,
+    admin: pageAdmin,
+  };
+  const fn = pages[currentPage];
+  document.getElementById('main').innerHTML = fn ? fn() : '';
+}
+
+// ===================== SUMMARY =====================
+// FIX: preserve selected month/year across re-renders by reading from DOM
+//      before innerHTML is replaced, then re-applying defaults only on first load.
+function getSelectedMonthYear() {
+  const yEl = document.getElementById('sum_y');
+  const mEl = document.getElementById('sum_m');
+  const now = new Date();
+  return {
+    y: yEl ? parseInt(yEl.value) : now.getFullYear(),
+    m: mEl ? parseInt(mEl.value) : now.getMonth() + 1,
+  };
+}
+
+function pageSummary() {
+  const members = getMembers();
+  if (!members.length) return noMembers();
+
+  const { y, m } = getSelectedMonthYear();
+  const ms = mStr(y, m);
+
+  const expenses  = getExpenses();
+  const meals     = getMealsData();   // FIX: use renamed storage getter
+  const deposits  = getDeposits();
+
+  const monthExp  = filterByMonth(expenses, 'date', ms);
+  const monthMeals= filterByMonth(meals,    'date', ms);
+  const monthDeps = filterByMonth(deposits, 'date', ms);
+
+  const marketTotal = sumField(monthExp.filter(e => e.category === 'Market'), 'amount');
+  const mealsTotal  = sumField(monthMeals, 'meal_count');
+  const utilTotal   = sumField(monthExp.filter(e => e.category === 'Utility'), 'amount');
+
+  const rate = mealsTotal > 0 ? marketTotal / mealsTotal : 0;
+  const avgU = members.length > 0 ? utilTotal / members.length : 0;
+
+  const rows = members.map(name => {
+    const mm       = sumField(monthMeals.filter(e => e.member_name === name), 'meal_count');
+    const mealCost = ceilNum(mm * rate);
+    const rentOnly = sumField(monthExp.filter(e => e.category === 'Rent' && (e.description || '').includes(name)), 'amount');
+    const rentUtil = rentOnly + avgU;
+    const buaCost  = sumField(monthExp.filter(e => e.category === 'Bua' && (e.description || '').includes(name)), 'amount');
+    const cashDep  = sumField(monthDeps.filter(e => e.member_name === name), 'amount');
+    const mktPaid  = sumField(monthExp.filter(e => e.category === 'Market' && e.paid_by === name), 'amount');
+    const utilPaid = sumField(monthExp.filter(e => e.category === 'Utility' && e.paid_by === name && e.paid_by !== 'SHARED'), 'amount');
+    const totalDep = cashDep + mktPaid + utilPaid;
+    const total    = ceilNum(rentUtil + mealCost + buaCost);
+    const net      = ceilNum(total - totalDep);
+    return { name, mm: mm.toFixed(1), rentUtil: fmt(rentUtil), mealCost: fmt(mealCost), buaCost: fmt(buaCost), total: fmt(total), cashDep: fmt(cashDep), mktPaid: fmt(mktPaid), utilPaid: fmt(utilPaid), totalDep: fmt(totalDep), net, netFmt: fmt(net) };
+  });
+
+  const totalUnpaid = rows.filter(r => r.net > 0).reduce((s, r) => s + r.net, 0);
+
+  return `
+    <div class="page-header">
+      <h2>📊 Financial Summary</h2>
+      <p>Monthly account statement for all members</p>
+    </div>
+    ${monthSelector('sum_y', 'sum_m')}
+    <div class="metrics">
+      <div class="metric-card"><div class="label">Meal Rate</div><div class="value">${fmt(rate)} ৳</div></div>
+      <div class="metric-card"><div class="label">Market Total</div><div class="value">${fmt(marketTotal)} ৳</div></div>
+      <div class="metric-card"><div class="label">Total Meals</div><div class="value">${mealsTotal.toFixed(1)}</div></div>
+      <div class="metric-card"><div class="label">Avg Utility/Member</div><div class="value">${fmt(avgU)} ৳</div></div>
+    </div>
+    <div class="card">
+      <h3>Account Statement — ${ms}</h3>
+      <div class="table-wrap">
+        <table id="summaryTable">
+          <thead><tr>
+            <th>Name</th><th>Meals</th><th>Rent+Util</th><th>Meal Cost</th><th>Bua</th>
+            <th>Total</th><th>Cash Dep</th><th>Mkt Paid</th><th>Util Paid</th><th>Total Dep</th>
+            <th>Net Payable</th><th>Settled</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map(r => `<tr>
+              <td><strong>${r.name}</strong></td>
+              <td class="mono">${r.mm}</td>
+              <td class="mono">${r.rentUtil}</td>
+              <td class="mono">${r.mealCost}</td>
+              <td class="mono">${r.buaCost}</td>
+              <td class="mono"><strong>${r.total}</strong></td>
+              <td class="mono">${r.cashDep}</td>
+              <td class="mono">${r.mktPaid}</td>
+              <td class="mono">${r.utilPaid}</td>
+              <td class="mono">${r.totalDep}</td>
+              <td class="${r.net > 0 ? 'negative' : 'positive'}"><strong>${r.netFmt} ৳</strong></td>
+              <td><input type="checkbox" class="settled-check" onchange="updateSettled()"/></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div id="settledStatus" style="margin-top:14px">
+        ${totalUnpaid > 0
+          ? `<div class="alert alert-warning">⏳ Total remaining: <strong>${fmt(totalUnpaid)} ৳</strong></div>`
+          : `<div class="alert alert-success">🎊 All dues cleared for ${ms}!</div>`}
+      </div>
+    </div>`;
+}
+
+function updateSettled() {
+  const table = document.getElementById('summaryTable');
+  if (!table) return;
+  const checks = table.querySelectorAll('.settled-check');
+  const rows   = table.querySelectorAll('tbody tr');
+  let unpaid = 0;
+  rows.forEach((row, i) => {
+    if (!checks[i].checked) {
+      const netVal = parseFloat(row.cells[10].textContent.replace(/[^\d.-]/g, ''));
+      if (netVal > 0) unpaid += netVal;
+    }
+  });
+  const statusEl = document.getElementById('settledStatus');
+  if (!statusEl) return;
+  statusEl.innerHTML = unpaid > 0
+    ? `<div class="alert alert-warning">⏳ Total remaining: <strong>${fmt(unpaid)} ৳</strong></div>`
+    : `<div class="alert alert-success">🎊 All dues cleared!</div>`;
+}
+
+// ===================== MARKET =====================
+function pageMarket() {
+  const members = getMembers();
+  if (!members.length) return noMembers();
+  const ms     = currMonth();
+  const recent = filterByMonth(getExpenses(), 'date', ms).filter(e => e.category === 'Market').reverse().slice(0, 20);
+  return `
+    <div class="page-header"><h2>🛒 Market Management</h2><p>Track grocery & shopping expenses</p></div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Add Market Entry</h3>
+        <div class="form-grid">
+          <div class="field"><label>Date</label><input type="date" id="mkt_date" value="${today()}"/></div>
+          <div class="field"><label>Paid By</label><select id="mkt_paidby">${memberSelectOptions(members)}</select></div>
+          <div class="field"><label>Amount (৳)</label><input type="number" id="mkt_amt" min="0" step="0.5" placeholder="0.00"/></div>
+          <div class="field"><label>Details (optional)</label><input type="text" id="mkt_desc" placeholder="e.g. vegetables, rice..."/></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px" onclick="saveMarket()">🛒 Save Entry</button>
+      </div>
+      <div class="card">
+        <h3>Market History — ${ms}</h3>
+        ${recent.length ? `
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Items</th><th>Amount</th><th>Buyer</th></tr></thead>
+          <tbody>${recent.map(e => `<tr>
+            <td class="mono">${e.date}</td>
+            <td>${e.description || 'Market'}</td>
+            <td class="mono">${fmt(e.amount)} ৳</td>
+            <td><span class="badge badge-blue">${e.paid_by}</span></td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : '<p style="color:var(--muted)">No entries this month.</p>'}
+      </div>
+    </div>`;
+}
+
+function saveMarket() {
+  const date   = v('mkt_date');
+  const paidBy = v('mkt_paidby');
+  const amt    = parseFloat(v('mkt_amt'));
+  const desc   = v('mkt_desc');
+  if (!date || !amt || amt <= 0) return toast('Fill date and amount', 'error');
+  const expenses = getExpenses();
+  expenses.push({ id: uid(), date, category: 'Market', amount: amt, description: desc || 'Market', paid_by: paidBy, created_at: nowStr() });
+  saveExpenses(expenses);
+  set('mkt_amt', ''); set('mkt_desc', '');
+  toast('🛒 Market entry saved!');
+  renderPage();
+}
+
+// ===================== UTILITY =====================
+let selectedBillType = 'Internet Bill';
+const BILL_TYPES = ['Internet Bill', 'Home Total Utility', 'Dust Utility', 'Other'];
+
+function pageUtility() {
+  const members  = getMembers();
+  if (!members.length) return noMembers();
+  const ms       = currMonth();
+  const utilExp  = filterByMonth(getExpenses(), 'date', ms).filter(e => e.category === 'Utility');
+  const total    = sumField(utilExp, 'amount');
+  const avgU     = members.length ? total / members.length : 0;
+
+  const memberPaid = {};
+  members.forEach(m => { memberPaid[m] = sumField(utilExp.filter(e => e.paid_by === m), 'amount'); });
+
+  return `
+    <div class="page-header"><h2>⚡ Utility Tracking</h2><p>Track and split utility bills equally</p></div>
+    <div class="metrics">
+      <div class="metric-card"><div class="label">Total Utility</div><div class="value">${fmt(total)} ৳</div></div>
+      <div class="metric-card"><div class="label">Per Member</div><div class="value">${fmt(avgU)} ৳</div></div>
+      <div class="metric-card"><div class="label">Bill Entries</div><div class="value">${utilExp.length}</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Add Utility Bill</h3>
+        <div style="margin-bottom:12px">
+          <div class="nav-label" style="margin-bottom:8px">Bill Type</div>
+          <div class="toggle-group" id="billTypeGroup">
+            ${BILL_TYPES.map(bt => `<button class="toggle-pill ${bt === selectedBillType ? 'active' : ''}" onclick="selectBillType('${bt}')">${bt}</button>`).join('')}
+          </div>
+          <div id="customBillWrap" style="display:${selectedBillType === 'Other' ? 'block' : 'none'}">
+            <div class="field"><label>Custom Bill Name</label><input type="text" id="util_custom" placeholder="e.g. Water Bill, Gas..."/></div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Date</label><input type="date" id="util_date" value="${today()}"/></div>
+          <div class="field"><label>Amount (৳)</label><input type="number" id="util_amt" min="0" step="0.5" placeholder="0.00"/></div>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>Payment Mode</label>
+          <select id="util_paidby" onchange="toggleUtilPayer()">
+            <option value="SHARED">— No specific payer (shared) —</option>
+            ${memberSelectOptions(members)}
+          </select>
+        </div>
+        <div id="utilPayerNote" class="alert alert-info" style="margin-top:10px;display:none"></div>
+        <button class="btn btn-primary" style="margin-top:14px" onclick="saveUtility()">💾 Save Utility</button>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Recent Entries</h3>
+          ${utilExp.length ? `
+          <div class="table-wrap"><table>
+            <thead><tr><th>Date</th><th>Bill Type</th><th>Amount</th><th>Paid By</th></tr></thead>
+            <tbody>${[...utilExp].reverse().slice(0, 15).map(e => `<tr>
+              <td class="mono">${e.date}</td>
+              <td>${e.description}</td>
+              <td class="mono">${fmt(e.amount)} ৳</td>
+              <td>${e.paid_by === 'SHARED' ? `<span class="badge badge-shared">SHARED</span>` : `<span class="badge badge-blue">${e.paid_by}</span>`}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>` : '<p style="color:var(--muted)">No utility entries this month.</p>'}
+        </div>
+        <div class="card">
+          <h3>💳 Member Deposit Credit (Utility Paid)</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Member</th><th>Utility Paid (৳)</th></tr></thead>
+            <tbody>${members.map(m => `<tr>
+              <td>${m}</td>
+              <td class="${memberPaid[m] > 0 ? 'positive' : 'mono'}">${fmt(memberPaid[m])} ৳</td>
+            </tr>`).join('')}</tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function selectBillType(bt) {
+  selectedBillType = bt;
+  document.querySelectorAll('#billTypeGroup .toggle-pill').forEach(p => p.classList.toggle('active', p.textContent === bt));
+  const wrap = document.getElementById('customBillWrap');
+  if (wrap) wrap.style.display = bt === 'Other' ? 'block' : 'none';
+}
+
+function toggleUtilPayer() {
+  const paidby = v('util_paidby');
+  const note   = document.getElementById('utilPayerNote');
+  if (!note) return;
+  if (paidby && paidby !== 'SHARED') {
+    note.style.display = 'block';
+    note.textContent = `ℹ️ ${paidby} will get deposit credit for the full amount paid.`;
+  } else {
+    note.style.display = 'none';
+  }
+}
+
+function saveUtility() {
+  const date       = v('util_date');
+  const amt        = parseFloat(v('util_amt'));
+  const paidby     = v('util_paidby');
+  const customName = v('util_custom');
+  const desc       = selectedBillType === 'Other' ? customName.trim() : selectedBillType;
+  if (!desc)          return toast('Enter a custom bill name', 'error');
+  if (!amt || amt <= 0) return toast('Enter a valid amount', 'error');
+  const expenses = getExpenses();
+  expenses.push({ id: uid(), date, category: 'Utility', amount: amt, description: desc, paid_by: paidby || 'SHARED', created_at: nowStr() });
+  saveExpenses(expenses);
+  set('util_amt', ''); set('util_custom', '');
+  const per = amt / getMembers().length;
+  toast(`💡 Saved! Each member owes ${fmt(per)} ৳`);
+  renderPage();
+}
+
+// ===================== RENT =====================
+function pageRent() {
+  const members  = getMembers();
+  if (!members.length) return noMembers();
+  const ms       = currMonth();
+  const utilTotal= sumField(filterByMonth(getExpenses(), 'date', ms).filter(e => e.category === 'Utility'), 'amount');
+  const avgU     = members.length ? utilTotal / members.length : 0;
+  return `
+    <div class="page-header"><h2>🏠 Rent Management</h2><p>Monthly avg utility: <strong style="color:var(--accent)">${fmt(avgU)} ৳</strong></p></div>
+    <div class="card" style="max-width:520px">
+      <h3>Add Rent Entry</h3>
+      <div class="form-grid cols-2">
+        <div class="field"><label>Date</label><input type="date" id="rent_date" value="${today()}"/></div>
+        <div class="field"><label>Collector</label><select id="rent_collector">${memberSelectOptions(members)}</select></div>
+      </div>
+      <div class="form-grid cols-2" style="margin-top:12px" id="rentFields">
+        ${members.map(m => `
+          <div class="field"><label>Rent for ${m}</label><input type="number" id="rent_${m}" min="0" step="100" placeholder="0"/></div>
+        `).join('')}
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="saveRent()">🏠 Save Rent</button>
+    </div>`;
+}
+
+function saveRent() {
+  const date      = v('rent_date');
+  const collector = v('rent_collector');
+  const members   = getMembers();
+  const expenses  = getExpenses();
+  let saved = 0;
+  members.forEach(m => {
+    const amt = parseFloat(document.getElementById(`rent_${m}`)?.value || 0);
+    if (amt > 0) {
+      expenses.push({ id: uid(), date, category: 'Rent', amount: amt, description: `Rent for ${m}`, paid_by: collector, created_at: nowStr() });
+      saved++;
+    }
+  });
+  if (!saved) return toast('Enter at least one rent amount', 'error');
+  saveExpenses(expenses);
+  toast('🏠 Rent saved!');
+  renderPage();
+}
+
+// ===================== BUA =====================
+function pageBua() {
+  const members = getMembers();
+  if (!members.length) return noMembers();
+  return `
+    <div class="page-header"><h2>🧹 Bua Bill</h2><p>Assign cleaning charges per member</p></div>
+    <div class="card" style="max-width:480px">
+      <h3>Add Bua Bill</h3>
+      <div class="form-grid cols-2">
+        <div class="field"><label>Date</label><input type="date" id="bua_date" value="${today()}"/></div>
+        <div class="field"><label>Payer</label><select id="bua_payer">${memberSelectOptions(members)}</select></div>
+      </div>
+      <div class="field" style="margin-top:12px"><label>Charge per Member (৳)</label><input type="number" id="bua_amt" min="0" step="50" placeholder="0"/></div>
+      <div style="margin-top:14px">
+        <div class="nav-label" style="margin-bottom:8px">Include Members</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px" id="buaToggle">
+          ${members.map(m => `<button class="toggle-pill active" id="buatog_${m}" onclick="toggleBuaMember('${m}')">${m}</button>`).join('')}
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="saveBua()">✅ Save Bua</button>
+    </div>`;
+}
+
+function toggleBuaMember(name) {
+  const el = document.getElementById(`buatog_${name}`);
+  if (el) el.classList.toggle('active');
+}
+
+function saveBua() {
+  const date    = v('bua_date');
+  const payer   = v('bua_payer');
+  const amt     = parseFloat(v('bua_amt'));
+  if (!amt || amt <= 0) return toast('Enter a valid amount', 'error');
+  const members  = getMembers();
+  const selected = members.filter(m => document.getElementById(`buatog_${m}`)?.classList.contains('active'));
+  if (!selected.length) return toast('Select at least one member', 'error');
+  const expenses = getExpenses();
+  selected.forEach(m => {
+    expenses.push({ id: uid(), date, category: 'Bua', amount: amt, description: `Bua for ${m}`, paid_by: payer, created_at: nowStr() });
+  });
+  saveExpenses(expenses);
+  toast(`🧹 Bua saved for ${selected.length} member(s)!`);
+  renderPage();
+}
+
+// ===================== MEALS =====================
+function pageMeals() {
+  const members = getMembers();
+  if (!members.length) return noMembers();
+  const ms       = currMonth();
+  const allMeals = filterByMonth(getMealsData(), 'date', ms);  // FIX: use getMealsData
+
+  const dates = [...new Set(allMeals.map(e => e.date))].sort().reverse().slice(0, 14);
+  const pivot = dates.map(d => {
+    const row = { date: d };
+    let total = 0;
+    members.forEach(m => {
+      const val = sumField(allMeals.filter(e => e.date === d && e.member_name === m), 'meal_count');
+      row[m] = val; total += val;
+    });
+    row['Total'] = total;
+    return row;
+  });
+
+  return `
+    <div class="page-header"><h2>🍲 Daily Meal Counter</h2><p>Track meals per member per day</p></div>
+    <div class="card">
+      <h3>Record Meals</h3>
+      <div class="field" style="max-width:200px;margin-bottom:16px">
+        <label>Meal Date</label>
+        <input type="date" id="meal_date" value="${today()}"/>
+      </div>
+      <div class="meal-grid">
+        ${members.map(m => `
+          <div class="meal-card">
+            <div class="name">${m}</div>
+            <div class="meal-counter">
+              <button onclick="adjustMeal('${m}', -0.5)">−</button>
+              <input type="number"
+                     class="meal-input"
+                     id="meal-input-${m}"
+                     data-member="${m}"
+                     value="0"
+                     step="0.5"
+                     min="0"/>
+              <button onclick="adjustMeal('${m}', 0.5)">+</button>
+            </div>
+          </div>`).join('')}
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="submitMeals()">🚀 Save All Meals</button>
+    </div>
+    ${pivot.length ? `
+    <div class="card">
+      <h3>Meal History — ${ms}</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Date</th>${members.map(m => `<th>${m}</th>`).join('')}<th>Total</th></tr></thead>
+        <tbody>${pivot.map(row => `<tr>
+          <td class="mono">${row.date}</td>
+          ${members.map(m => `<td class="mono">${row[m] || 0}</td>`).join('')}
+          <td class="mono"><strong>${row['Total']}</strong></td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>` : ''}`;
+}
+
+// FIX: renamed to adjustMeal — no conflict with any storage function
+function adjustMeal(member, step) {
+  const el = document.getElementById(`meal-input-${member}`);
+  if (el) {
+    let val = parseFloat(el.value || 0);
+    el.value = Math.max(0, +(val + step).toFixed(1));
+  }
+}
+
+// FIX: renamed to submitMeals — completely separate from storage helpers
+function submitMeals() {
+  const date = v('meal_date');
+  if (!date) return toast('Select a date', 'error');
+
+  const members = getMembers();
+  // Remove existing records for this date so we can overwrite them
+  let meals = getMealsData().filter(e => !(e.date === date && members.includes(e.member_name)));
+
+  let saved = 0;
+  members.forEach(m => {
+    const input = document.getElementById(`meal-input-${m}`);
+    const count = parseFloat(input?.value || 0);
+    if (count > 0) {
+      meals.push({ id: uid(), date, member_name: m, meal_count: count, host_member: m });
+      saved++;
+    }
+  });
+
+  saveMealsData(meals);   // FIX: use renamed storage setter
+  toast(
+    saved ? `🍱 Saved meals for ${saved} member(s)!` : 'No meals to save (all zero)',
+    saved ? 'success' : 'error'
+  );
+  if (saved) renderPage();
+}
+
+// ===================== DEPOSITS =====================
+function pageDeposits() {
+  const members = getMembers();
+  if (!members.length) return noMembers();
+  const ms     = currMonth();
+  const deps   = filterByMonth(getDeposits(), 'date', ms);
+  const totals = members.map(m => ({ name: m, total: sumField(deps.filter(d => d.member_name === m), 'amount') }));
+  const recent = [...getDeposits()].reverse().slice(0, 15);
+  return `
+    <div class="page-header"><h2>💵 Member Deposits</h2><p>Record cash deposits from members</p></div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Add Deposit</h3>
+        <div class="form-grid">
+          <div class="field"><label>Date</label><input type="date" id="dep_date" value="${today()}"/></div>
+          <div class="field"><label>Member</label><select id="dep_member">${memberSelectOptions(members)}</select></div>
+          <div class="field"><label>Amount (৳)</label><input type="number" id="dep_amt" min="0" step="50" placeholder="0"/></div>
+          <div class="field"><label>Note</label><input type="text" id="dep_note" placeholder="e.g. advance, monthly..."/></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px" onclick="saveDeposit()">💰 Save Deposit</button>
+        <hr class="divider"/>
+        <h3>Monthly Totals — ${ms}</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Member</th><th>Total Deposited</th></tr></thead>
+          <tbody>${totals.map(t => `<tr>
+            <td>${t.name}</td>
+            <td class="${t.total > 0 ? 'positive' : 'mono'}">${fmt(t.total)} ৳</td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Recent Deposits</h3>
+        ${recent.length ? `
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Member</th><th>Amount</th><th>Note</th></tr></thead>
+          <tbody>${recent.map(d => `<tr>
+            <td class="mono">${d.date}</td>
+            <td><span class="badge badge-blue">${d.member_name}</span></td>
+            <td class="mono positive">${fmt(d.amount)} ৳</td>
+            <td style="color:var(--muted)">${d.note || '—'}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : '<p style="color:var(--muted)">No deposits yet.</p>'}
+      </div>
+    </div>`;
+}
+
+function saveDeposit() {
+  const date   = v('dep_date');
+  const member = v('dep_member');
+  const amt    = parseFloat(v('dep_amt'));
+  const note   = v('dep_note');
+  if (!amt || amt <= 0) return toast('Enter a valid amount', 'error');
+  const deps = getDeposits();
+  deps.push({ id: uid(), date, member_name: member, amount: amt, note });
+  saveDeposits(deps);
+  set('dep_amt', ''); set('dep_note', '');
+  toast(`💰 Deposit saved for ${member}!`);
+  renderPage();
+}
+
+// ===================== ADMIN =====================
+let adminCat = 'Market';
+
+function pageAdmin() {
+  const cats = ['Market', 'Utility', 'Rent', 'Bua', 'Meals', 'Deposits'];
+  let data = [], cols = [];
+  if (adminCat === 'Meals') {
+    data = getMealsData();   // FIX: use getMealsData
+    cols = ['id', 'date', 'member_name', 'meal_count', 'host_member'];
+  } else if (adminCat === 'Deposits') {
+    data = getDeposits();
+    cols = ['id', 'date', 'member_name', 'amount', 'note'];
+  } else {
+    data = getExpenses().filter(e => e.category === adminCat);
+    cols = ['id', 'date', 'category', 'amount', 'description', 'paid_by', 'created_at'];
+  }
+  return `
+    <div class="page-header"><h2>🛠️ Admin Controls</h2><p>View and edit raw data records</p></div>
+    <div class="toggle-group" style="margin-bottom:20px">
+      ${cats.map(c => `<button class="toggle-pill ${c === adminCat ? 'active' : ''}" onclick="setAdminCat('${c}')">${c}</button>`).join('')}
+    </div>
+    <div class="card">
+      <h3>${adminCat} Records (${data.length})</h3>
+      ${data.length ? `
+      <div class="table-wrap">
+        <table id="adminTable">
+          <thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}<th>Action</th></tr></thead>
+          <tbody>${data.map(row => `<tr data-id="${row.id}">
+            ${cols.map(c => `<td><input class="admin-td-input" value="${row[c] ?? ''}" data-field="${c}" data-id="${row.id}"/></td>`).join('')}
+            <td><button class="btn btn-danger btn-sm" onclick="adminDelete('${row.id}')">Delete</button></td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <button class="btn btn-primary" style="margin-top:14px" onclick="adminSave()">💾 Save Changes</button>
+      ` : `<p style="color:var(--muted)">No records for ${adminCat}.</p>`}
+    </div>`;
+}
+
+function setAdminCat(cat) { adminCat = cat; renderPage(); }
+
+function adminSave() {
+  const table = document.getElementById('adminTable');
+  if (!table) return;
+  const inputs = table.querySelectorAll('.admin-td-input');
+  const map = {};
+  inputs.forEach(inp => {
+    const id = inp.dataset.id, field = inp.dataset.field;
+    if (!map[id]) map[id] = {};
+    map[id][field] = inp.value;
+  });
+  if (adminCat === 'Meals') {
+    // FIX: use getMealsData / saveMealsData
+    saveMealsData(getMealsData().map(e => map[e.id] ? { ...e, ...map[e.id] } : e));
+  } else if (adminCat === 'Deposits') {
+    saveDeposits(getDeposits().map(e => map[e.id] ? { ...e, ...map[e.id] } : e));
+  } else {
+    saveExpenses(getExpenses().map(e => map[e.id] ? { ...e, ...map[e.id] } : e));
+  }
+  toast('♻️ Changes saved!');
+  renderPage();
+}
+
+function adminDelete(id) {
+  if (!confirm('Delete this record?')) return;
+  if (adminCat === 'Meals') {
+    saveMealsData(getMealsData().filter(e => e.id !== id));  // FIX
+  } else if (adminCat === 'Deposits') {
+    saveDeposits(getDeposits().filter(e => e.id !== id));
+  } else {
+    saveExpenses(getExpenses().filter(e => e.id !== id));
+  }
+  toast('🗑️ Deleted');
+  renderPage();
+}
+
+// ===================== UTILITIES =====================
+function noMembers() {
+  return `<div class="alert alert-info" style="margin-top:40px;max-width:400px">👥 Please add members using the sidebar to get started.</div>`;
+}
+function today() { return new Date().toISOString().split('T')[0]; }
+function v(id)   { return document.getElementById(id)?.value || ''; }
+function set(id, val) { const el = document.getElementById(id); if (el) el.value = val; }
+
+// ===================== INIT =====================
+renderMemberList();
+renderPage();
+</script>
+</body>
+</html>
